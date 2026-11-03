@@ -1227,3 +1227,133 @@ select option {
     display: none;
   }
 }
+
+/* ---------- income vs expense ---------- */
+
+.k-income {
+  --accent: var(--ok);
+  color: var(--ok);
+}
+
+.k-expense {
+  --accent: #f29a7e;
+  color: #f29a7e;
+}
+
+/* method colour wins inside badges and dots; kind colour only tints text where set */
+.card.k-income,
+.card.k-expense,
+.sheet.k-income,
+.sheet.k-expense {
+  color: inherit;
+}
+
+.legend .k-income,
+.legend .k-expense {
+  color: var(--muted);
+}
+
+.neg {
+  color: #f29a7e;
+}
+
+.in-out {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.in-out span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.in-out.sm {
+  gap: 4px 10px;
+  font-size: 0.74rem;
+}
+
+.kind-toggle {
+  margin: 0;
+}
+
+.kind-toggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.kind-toggle button.active.k-expense {
+  color: #f29a7e;
+}
+
+.kind-toggle button.active.k-income {
+  color: var(--ok);
+}
+
+.sheet.k-income .amount-field input:focus {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 3px rgba(124, 207, 154, 0.2);
+}
+
+.bar-pair {
+  width: 100%;
+  max-width: 34px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.bar-pair .bar {
+  flex: 1;
+  min-height: 0;
+  background: var(--accent);
+  border-radius: 4px 4px 2px 2px;
+}
+
+.bar-col {
+  height: 100%;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 560px) {
+  .stat:not(.stat-total) .in-out {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters .search {
+    flex: 1 1 100%;
+  }
+  .filters select {
+    flex: 1;
+  }
+}
+
+@media (max-width: 440px) {
+  .table {
+    font-size: 0.74rem;
+  }
+  .table th,
+  .table td {
+    padding: 8px 2px;
+  }
+  .table th {
+    font-size: 0.62rem;
+  }
+}

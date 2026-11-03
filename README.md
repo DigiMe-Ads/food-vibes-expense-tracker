@@ -1,13 +1,14 @@
 # Food Vibes Expense Tracker
 
-Standalone expense tracker (website + installable PWA). Users create their own account, log
-expenses as **Cash**, **Card** or **Other**, and get reports (totals by method, daily/monthly chart,
-by category, CSV export, print/PDF).
+Standalone expense & income tracker (website + installable PWA). Users create their own account,
+log expenses and income as **Cash**, **Card** or **Other**, and get reports (balance, income vs
+expenses by method, daily/monthly chart, by category, CSV export, print/PDF).
 
 ## Database
 
 Uses the same Supabase project as Food Vibes Finance, but everything lives in its own
-`expense_tracker` schema ([supabase/00001_expense_tracker.sql](supabase/00001_expense_tracker.sql)).
+`expense_tracker` schema. Migrations are in [supabase/](supabase/), applied in order
+(`00002_income.sql` adds the `kind` column: `expense` or `income`).
 
 - Logins are separate: accounts are `expense_tracker.users` (bcrypt passwords), not Supabase Auth.
   Finance's `on_auth_user_created` trigger gives every Supabase Auth user a finance profile, so

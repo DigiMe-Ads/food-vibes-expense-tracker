@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "Food Vibes Expense Tracker",
         short_name: "FV Expenses",
-        description: "Track cash, card and other expenses for Food Vibes.",
+        description: "Track cash, card and other expenses and income for Food Vibes.",
         theme_color: "#14110d",
         background_color: "#14110d",
         display: "standalone",

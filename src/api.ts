@@ -15,6 +15,9 @@ export const METHODS: { value: Method; label: string }[] = [
   { value: "other", label: "Other" },
 ];
 
+/** An entry is money going out (expense) or coming in (income). */
+export type Kind = "expense" | "income";
+
 export interface User {
   id: string;
   username: string;
@@ -23,6 +26,7 @@ export interface User {
 
 export interface Expense {
   id: string;
+  kind: Kind;
   amount: number;
   method: Method;
   description: string;
@@ -33,6 +37,7 @@ export interface Expense {
 
 export interface ExpenseInput {
   id?: string;
+  kind: Kind;
   amount: number;
   method: Method;
   description: string;
@@ -112,6 +117,7 @@ export const api = {
     rpc<Expense>("save_expense", {
       p_token: token(),
       p_id: e.id ?? null,
+      p_kind: e.kind,
       p_amount: e.amount,
       p_method: e.method,
       p_description: e.description,
@@ -119,5 +125,5 @@ export const api = {
       p_spent_on: e.spent_on,
     }),
   deleteExpense: (id: string) => rpc<void>("delete_expense", { p_token: token(), p_id: id }),
-  listCategories: () => rpc<string[]>("list_categories", { p_token: token() }),
+  listCategories: (kind: Kind) => rpc<string[]>("list_categories", { p_token: token(), p_kind: kind }),
 };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type Expense, type Method } from "../api";
+import { api, type Expense, type Kind, type Method } from "../api";
 import type { Range } from "./PeriodPicker";
 
 export function useExpenses(range: Range, version: number) {
@@ -24,11 +24,19 @@ export function useExpenses(range: Range, version: number) {
   return { rows, loading, error };
 }
 
-export function totalsByMethod(rows: Expense[]) {
-  const t: Record<Method, number> & { all: number } = { cash: 0, card: 0, other: 0, all: 0 };
+export type MethodTotals = Record<Method, number> & { all: number; count: number };
+export type Totals = Record<Kind, MethodTotals>;
+
+const empty = (): MethodTotals => ({ cash: 0, card: 0, other: 0, all: 0, count: 0 });
+
+/** Income and expense totals, each split by payment method. */
+export function totalsByMethod(rows: Expense[]): Totals {
+  const t: Totals = { expense: empty(), income: empty() };
   for (const r of rows) {
-    t[r.method] += r.amount;
-    t.all += r.amount;
+    const k = t[r.kind];
+    k[r.method] += r.amount;
+    k.all += r.amount;
+    k.count += 1;
   }
   return t;
 }

@@ -59,3 +59,15 @@ export function downloadCsv(filename: string, rows: (string | number)[][]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/** Income counts positive, expenses negative. */
+export const signed = (e: { kind: "expense" | "income"; amount: number }) => (e.kind === "income" ? e.amount : -e.amount);
+
+export const fmtSigned = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${fmtMoney(Math.abs(n))}`;
+
+const num = new Intl.NumberFormat("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Plain number without the currency symbol, for tables whose header already says LKR. */
+export const fmtNum = (n: number) => num.format(n);
+
+export const fmtNumSigned = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${num.format(Math.abs(n))}`;

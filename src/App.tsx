@@ -65,12 +65,12 @@ export default function App() {
             <img src="/logo.png" alt="Food Vibes" className="topbar-logo" />
             <span className="topbar-title">Expense Tracker</span>
             <nav className="topnav">
-              <TabButton icon={<Home size={18} />} label="Expenses" active={tab === "home"} onClick={() => setTab("home")} />
+              <TabButton icon={<Home size={18} />} label="Transactions" active={tab === "home"} onClick={() => setTab("home")} />
               <TabButton icon={<BarChart3 size={18} />} label="Reports" active={tab === "reports"} onClick={() => setTab("reports")} />
               <TabButton icon={<UserRound size={18} />} label="Account" active={tab === "account"} onClick={() => setTab("account")} />
             </nav>
             <button type="button" className="btn btn-primary topbar-add" onClick={() => setEditing("new")}>
-              <Plus size={18} /> Add expense
+              <Plus size={18} /> Add entry
             </button>
             <button
               type="button"
@@ -89,8 +89,8 @@ export default function App() {
           </main>
 
           <nav className="bottomnav glass">
-            <TabButton icon={<Home size={22} />} label="Expenses" active={tab === "home"} onClick={() => setTab("home")} />
-            <button type="button" className="fab" aria-label="Add expense" onClick={() => setEditing("new")}>
+            <TabButton icon={<Home size={22} />} label="Transactions" active={tab === "home"} onClick={() => setTab("home")} />
+            <button type="button" className="fab" aria-label="Add expense or income" onClick={() => setEditing("new")}>
               <Plus size={26} />
             </button>
             <TabButton icon={<BarChart3 size={22} />} label="Reports" active={tab === "reports"} onClick={() => setTab("reports")} />
