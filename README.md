@@ -10,6 +10,9 @@ Uses the same Supabase project as Food Vibes Finance, but everything lives in it
 `expense_tracker` schema. Migrations are in [supabase/](supabase/), applied in order
 (`00002_income.sql` adds the `kind` column: `expense` or `income`).
 
+**One shared ledger:** every account sees all entries (the Food Vibes books), each tagged with who
+added it. Only the person who added an entry can edit or delete it (`00003_shared_ledger.sql`).
+
 - Logins are separate: accounts are `expense_tracker.users` (bcrypt passwords), not Supabase Auth.
   Finance's `on_auth_user_created` trigger gives every Supabase Auth user a finance profile, so
   using Supabase Auth here would have given tracker users access to finance data.

@@ -33,6 +33,10 @@ export interface Expense {
   category: string | null;
   spent_on: string;
   created_at: string;
+  /** Display name of whoever added it; everyone shares one ledger. */
+  added_by: string;
+  /** Only the author can edit or delete an entry. */
+  mine: boolean;
 }
 
 export interface ExpenseInput {

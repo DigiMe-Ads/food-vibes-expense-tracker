@@ -1357,3 +1357,19 @@ select option {
     font-size: 0.62rem;
   }
 }
+
+/* ---------- shared ledger ---------- */
+
+.tag.by {
+  color: var(--gold);
+  background: rgba(201, 160, 99, 0.12);
+}
+
+/* other people's entries: viewable, not editable */
+.expense-row.locked {
+  cursor: default;
+}
+
+.expense-row.locked:hover {
+  background: none;
+}

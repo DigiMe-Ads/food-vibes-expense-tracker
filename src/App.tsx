@@ -83,7 +83,11 @@ export default function App() {
           </header>
 
           <main className="content">
-            {tab === "home" && <Expenses version={version} onEdit={setEditing} onAdd={() => setEditing("new")} />}
+            {tab === "home" && <Expenses
+                version={version}
+                onEdit={e => (e.mine ? setEditing(e) : toast.show(`Only ${e.added_by} can edit this entry.`, "error"))}
+                onAdd={() => setEditing("new")}
+              />}
             {tab === "reports" && <Reports version={version} />}
             {tab === "account" && <Account user={user} onSignedOut={() => setUser(null)} toast={toast.show} />}
           </main>

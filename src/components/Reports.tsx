@@ -65,21 +65,31 @@ export default function Reports({ version }: { version: number }) {
   const max = Math.max(1, ...buckets.map(b => Math.max(b.income, b.expense)));
   const expenseCats = useMemo(() => byCategory(rows, "expense"), [rows]);
   const incomeCats = useMemo(() => byCategory(rows, "income"), [rows]);
+  const byPerson = useMemo(() => {
+    const map = new Map<string, { income: number; expense: number; count: number }>();
+    for (const r of rows) {
+      const v = map.get(r.added_by) ?? { income: 0, expense: 0, count: 0 };
+      v[r.kind] += r.amount;
+      v.count += 1;
+      map.set(r.added_by, v);
+    }
+    return [...map.entries()].sort((a, b) => b[1].count - a[1].count);
+  }, [rows]);
   const bigExpense = largest(rows, "expense");
   const bigIncome = largest(rows, "income");
 
   function exportCsv() {
     downloadCsv(`food-vibes-transactions_${from}_to_${to}.csv`, [
-      ["Date", "Type", "Description", "Category", "Payment method", "Amount (LKR)"],
+      ["Date", "Type", "Description", "Category", "Payment method", "Added by", "Amount (LKR)"],
       ...[...rows]
         .reverse()
-        .map(r => [r.spent_on, r.kind === "income" ? "Income" : "Expense", r.description, r.category ?? "", METHOD_LABEL[r.method], r.amount.toFixed(2)]),
+        .map(r => [r.spent_on, r.kind === "income" ? "Income" : "Expense", r.description, r.category ?? "", METHOD_LABEL[r.method], r.added_by, r.amount.toFixed(2)]),
       [],
-      ["", "", "", "", "Total income", income.all.toFixed(2)],
-      ["", "", "", "", "Total expenses", expense.all.toFixed(2)],
-      ["", "", "", "", "Balance", (income.all - expense.all).toFixed(2)],
+      ["", "", "", "", "", "Total income", income.all.toFixed(2)],
+      ["", "", "", "", "", "Total expenses", expense.all.toFixed(2)],
+      ["", "", "", "", "", "Balance", (income.all - expense.all).toFixed(2)],
       [],
-      ...METHODS.map(m => ["", "", "", "", `${METHOD_LABEL[m]} balance`, (income[m] - expense[m]).toFixed(2)]),
+      ...METHODS.map(m => ["", "", "", "", "", `${METHOD_LABEL[m]} balance`, (income[m] - expense[m]).toFixed(2)]),
     ]);
   }
 
@@ -196,6 +206,36 @@ export default function Reports({ version }: { version: number }) {
           <div className="grid-2">
             <CategoryCard title="Expenses by category" kind="expense" cats={expenseCats} total={expense.all} />
             <CategoryCard title="Income by category" kind="income" cats={incomeCats} total={income.all} />
+          </div>
+
+          <div className="card glass">
+            <h3>
+              By person <span className="muted small">(LKR)</span>
+            </h3>
+            {byPerson.length === 0 ? (
+              <p className="muted">Nothing in this period.</p>
+            ) : (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Added by</th>
+                    <th className="num">Entries</th>
+                    <th className="num">Income</th>
+                    <th className="num">Expenses</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {byPerson.map(([name, v]) => (
+                    <tr key={name}>
+                      <td>{name}</td>
+                      <td className="num">{v.count}</td>
+                      <td className="num k-income">{fmtNum(v.income)}</td>
+                      <td className="num k-expense">{fmtNum(v.expense)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </>
       )}

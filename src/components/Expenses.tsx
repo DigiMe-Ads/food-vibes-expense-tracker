@@ -26,7 +26,7 @@ export default function Expenses({ version, onEdit, onAdd }: Props) {
       r =>
         (kind === "all" || r.kind === kind) &&
         (method === "all" || r.method === method) &&
-        (!q || r.description.toLowerCase().includes(q) || (r.category ?? "").toLowerCase().includes(q)),
+        (!q || [r.description, r.category ?? "", r.added_by].some(v => v.toLowerCase().includes(q))),
     );
   }, [rows, query, method, kind]);
 
@@ -50,7 +50,7 @@ export default function Expenses({ version, onEdit, onAdd }: Props) {
       <div className="filters glass">
         <div className="search">
           <Search size={18} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search description or category" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search description, category or person" />
         </div>
         <select value={kind} onChange={e => setKind(e.target.value as Kind | "all")} aria-label="Filter by type">
           <option value="all">All types</option>
@@ -91,12 +91,13 @@ export default function Expenses({ version, onEdit, onAdd }: Props) {
                 <span className="day-total">{fmtSigned(items.reduce((s, r) => s + signed(r), 0))}</span>
               </div>
               {items.map(r => (
-                <button type="button" key={r.id} className="expense-row" onClick={() => onEdit(r)}>
+                <button type="button" key={r.id} className={`expense-row ${r.mine ? "" : "locked"}`} onClick={() => onEdit(r)}>
                   <div className="expense-main">
                     <span className="expense-desc">{r.description}</span>
                     <span className="expense-meta">
                       <MethodBadge method={r.method} />
                       {r.category && <span className="tag">{r.category}</span>}
+                      <span className="tag by">{r.mine ? "You" : r.added_by}</span>
                     </span>
                   </div>
                   <span className={`expense-amount k-${r.kind}`}>{fmtSigned(signed(r))}</span>
