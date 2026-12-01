@@ -39,11 +39,6 @@ export default function Account({ user, onSignedOut, toast }: { user: User; onSi
     }
   }
 
-  async function signOut() {
-    await api.signOut();
-    onSignedOut();
-  }
-
   return (
     <section className="page narrow">
       <div className="page-head">
@@ -54,9 +49,12 @@ export default function Account({ user, onSignedOut, toast }: { user: User; onSi
         <div className="avatar">{user.display_name.slice(0, 1).toUpperCase()}</div>
         <div>
           <strong>{user.display_name}</strong>
-          <div className="muted">@{user.username}</div>
+          <div className="muted">
+            @{user.username}
+            {user.role === "admin" && <span className="tag by role-tag">Admin</span>}
+          </div>
         </div>
-        <button type="button" className="btn btn-glass push" onClick={signOut}>
+        <button type="button" className="btn btn-glass push" onClick={onSignedOut}>
           <LogOut size={18} /> Sign out
         </button>
       </div>

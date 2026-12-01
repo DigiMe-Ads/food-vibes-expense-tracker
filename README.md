@@ -11,7 +11,18 @@ Uses the same Supabase project as Food Vibes Finance, but everything lives in it
 (`00002_income.sql` adds the `kind` column: `expense` or `income`).
 
 **One shared ledger:** every account sees all entries (the Food Vibes books), each tagged with who
-added it. Only the person who added an entry can edit or delete it (`00003_shared_ledger.sql`).
+added it. Staff can edit or delete only their own entries; admins can add, edit and delete any entry.
+
+**Admin** (`00004_admin_and_categories.sql`):
+- There is no public sign-up. Admins create accounts (Admin → Accounts) with a temporary password;
+  the person must choose their own password on first sign-in. Admins can reset passwords, make or
+  remove admins, and disable accounts (entries are kept).
+- Admins manage expense and income categories (Admin → Categories). Everyone picks from those lists.
+  Deleting a category leaves its entries uncategorised. Older entries can be sorted with
+  **Categorise** on the Transactions page (staff: own entries; admin: all).
+- The first admin account is `admin`; its temporary password is in `admin-login.local` (gitignored).
+- `00005_drop_legacy_functions.sql` removes the old free-text category functions; run it once the
+  new frontend is deployed.
 
 - Logins are separate: accounts are `expense_tracker.users` (bcrypt passwords), not Supabase Auth.
   Finance's `on_auth_user_created` trigger gives every Supabase Auth user a finance profile, so
@@ -20,8 +31,7 @@ added it. Only the person who added an entry can edit or delete it (`00003_share
 - The schema is exposed to the Data API by `ALTER ROLE authenticator SET pgrst.db_schemas`. Also add
   `expense_tracker` in the dashboard (Project Settings → Data API → Exposed schemas) so a later
   dashboard save doesn't drop it.
-- No password reset by email. A forgotten password can be reset in SQL:
-  `update expense_tracker.users set password_hash = extensions.crypt('NEW-PASSWORD', extensions.gen_salt('bf', 10)) where username = 'someone';`
+- No password reset by email: an admin resets it from Admin → Accounts.
 
 ## Run
 

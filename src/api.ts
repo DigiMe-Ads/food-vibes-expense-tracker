@@ -18,10 +18,15 @@ export const METHODS: { value: Method; label: string }[] = [
 /** An entry is money going out (expense) or coming in (income). */
 export type Kind = "expense" | "income";
 
+export type Role = "admin" | "staff";
+
 export interface User {
   id: string;
   username: string;
   display_name: string;
+  role: Role;
+  /** Set for new accounts and after an admin reset: the app asks for a new password first. */
+  must_change_password: boolean;
 }
 
 export interface Expense {
@@ -30,13 +35,17 @@ export interface Expense {
   amount: number;
   method: Method;
   description: string;
+  category_id: string | null;
+  /** Category name (null = uncategorised). */
   category: string | null;
   spent_on: string;
   created_at: string;
   /** Display name of whoever added it; everyone shares one ledger. */
   added_by: string;
-  /** Only the author can edit or delete an entry. */
+  /** Added by the signed-in user. */
   mine: boolean;
+  /** Authors can edit their own entries; admins can edit every entry. */
+  can_edit: boolean;
 }
 
 export interface ExpenseInput {
@@ -45,8 +54,28 @@ export interface ExpenseInput {
   amount: number;
   method: Method;
   description: string;
-  category: string;
+  category_id: string | null;
   spent_on: string;
+}
+
+/** Admin-managed category, with all-time totals. */
+export interface Category {
+  id: string;
+  kind: Kind;
+  name: string;
+  entries: number;
+  total: number;
+}
+
+export interface Account {
+  id: string;
+  username: string;
+  display_name: string;
+  role: Role;
+  disabled: boolean;
+  must_change_password: boolean;
+  created_at: string;
+  entries: number;
 }
 
 const TOKEN_KEY = "fv-expense-token";
@@ -98,9 +127,6 @@ function finishAuth(res: AuthResult): User {
 }
 
 export const api = {
-  async signUp(username: string, password: string, displayName: string) {
-    return finishAuth(await rpc<AuthResult>("sign_up", { p_username: username, p_password: password, p_display_name: displayName }));
-  },
   async signIn(username: string, password: string) {
     return finishAuth(await rpc<AuthResult>("sign_in", { p_username: username, p_password: password }));
   },
@@ -118,16 +144,46 @@ export const api = {
     return rows.map(r => ({ ...r, amount: Number(r.amount) }));
   },
   saveExpense: (e: ExpenseInput) =>
-    rpc<Expense>("save_expense", {
+    rpc<void>("save_expense", {
       p_token: token(),
       p_id: e.id ?? null,
       p_kind: e.kind,
       p_amount: e.amount,
       p_method: e.method,
       p_description: e.description,
-      p_category: e.category,
+      p_category_id: e.category_id,
       p_spent_on: e.spent_on,
     }),
   deleteExpense: (id: string) => rpc<void>("delete_expense", { p_token: token(), p_id: id }),
-  listCategories: (kind: Kind) => rpc<string[]>("list_categories", { p_token: token(), p_kind: kind }),
+  /** Put several entries into one category (null = uncategorised). Returns how many changed. */
+  setCategory: (ids: string[], categoryId: string | null) =>
+    rpc<number>("set_category", { p_token: token(), p_ids: ids, p_category_id: categoryId }),
+
+  async listCategories() {
+    const rows = await rpc<Category[]>("list_categories", { p_token: token() });
+    return rows.map(c => ({ ...c, total: Number(c.total) }));
+  },
+  saveCategory: (c: { id?: string; kind: Kind; name: string }) =>
+    rpc<void>("admin_save_category", { p_token: token(), p_id: c.id ?? null, p_kind: c.kind, p_name: c.name }),
+  deleteCategory: (id: string) => rpc<void>("admin_delete_category", { p_token: token(), p_id: id }),
+
+  listUsers: () => rpc<Account[]>("admin_list_users", { p_token: token() }),
+  createUser: (u: { username: string; display_name: string; password: string; role: Role }) =>
+    rpc<User>("admin_create_user", {
+      p_token: token(),
+      p_username: u.username,
+      p_display_name: u.display_name,
+      p_password: u.password,
+      p_role: u.role,
+    }),
+  resetPassword: (userId: string, password: string) =>
+    rpc<void>("admin_reset_password", { p_token: token(), p_user: userId, p_password: password }),
+  updateUser: (userId: string, u: { display_name?: string; role?: Role; disabled?: boolean }) =>
+    rpc<void>("admin_update_user", {
+      p_token: token(),
+      p_user: userId,
+      p_display_name: u.display_name ?? null,
+      p_role: u.role ?? null,
+      p_disabled: u.disabled ?? null,
+    }),
 };

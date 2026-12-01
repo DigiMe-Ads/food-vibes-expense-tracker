@@ -1,34 +1,38 @@
 import { ArrowDownLeft, ArrowUpRight, Trash2, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
-import { api, type Expense, type Kind, METHODS, type Method } from "../api";
+import { api, type Category, type Expense, type Kind, METHODS, type Method } from "../api";
 import { today } from "../util";
 import { METHOD_ICON } from "./MethodBadge";
 
 interface Props {
   expense: Expense | null;
+  /** Admin-managed categories (both kinds); the form offers the ones matching the entry's kind. */
+  categories: Category[];
   /** Kind to start a new entry with; ignored when editing. */
   initialKind?: Kind;
   onClose: () => void;
   onSaved: (msg: string) => void;
 }
 
-export default function ExpenseForm({ expense, initialKind = "expense", onClose, onSaved }: Props) {
+export default function ExpenseForm({ expense, categories, initialKind = "expense", onClose, onSaved }: Props) {
   const [kind, setKind] = useState<Kind>(expense?.kind ?? initialKind);
   const [amount, setAmount] = useState(expense ? String(expense.amount) : "");
   const [method, setMethod] = useState<Method>(expense?.method ?? "cash");
   const [description, setDescription] = useState(expense?.description ?? "");
-  const [category, setCategory] = useState(expense?.category ?? "");
+  const [categoryId, setCategoryId] = useState(expense?.category_id ?? "");
   const [spentOn, setSpentOn] = useState(expense?.spent_on ?? today());
-  const [categories, setCategories] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const income = kind === "income";
   const noun = income ? "income" : "expense";
 
-  useEffect(() => {
-    api.listCategories(kind).then(setCategories).catch(() => {});
-  }, [kind]);
+  const options = categories.filter(c => c.kind === kind);
+
+  function switchKind(k: Kind) {
+    setKind(k);
+    setCategoryId(""); // categories belong to one kind
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -46,7 +50,7 @@ export default function ExpenseForm({ expense, initialKind = "expense", onClose,
     setBusy(true);
     setError("");
     try {
-      await api.saveExpense({ id: expense?.id, kind, amount: value, method, description, category, spent_on: spentOn });
+      await api.saveExpense({ id: expense?.id, kind, amount: value, method, description, category_id: categoryId || null, spent_on: spentOn });
       onSaved(expense ? "Entry updated" : income ? "Income added" : "Expense added");
     } catch (err) {
       setError((err as Error).message);
@@ -70,17 +74,20 @@ export default function ExpenseForm({ expense, initialKind = "expense", onClose,
     <div className="sheet-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <form className={`sheet glass k-${kind}`} onSubmit={submit}>
         <div className="sheet-head">
-          <h2>{expense ? `Edit ${noun}` : `Add ${noun}`}</h2>
+          <div>
+            <h2>{expense ? `Edit ${noun}` : `Add ${noun}`}</h2>
+            {expense && !expense.mine && <small className="muted">Added by {expense.added_by}</small>}
+          </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={20} />
           </button>
         </div>
 
         <div className="segmented kind-toggle" role="tablist">
-          <button type="button" className={!income ? "active k-expense" : ""} onClick={() => setKind("expense")} aria-pressed={!income}>
+          <button type="button" className={!income ? "active k-expense" : ""} onClick={() => switchKind("expense")} aria-pressed={!income}>
             <ArrowUpRight size={17} /> Expense
           </button>
-          <button type="button" className={income ? "active k-income" : ""} onClick={() => setKind("income")} aria-pressed={income}>
+          <button type="button" className={income ? "active k-income" : ""} onClick={() => switchKind("income")} aria-pressed={income}>
             <ArrowDownLeft size={17} /> Income
           </button>
         </div>
@@ -134,19 +141,16 @@ export default function ExpenseForm({ expense, initialKind = "expense", onClose,
 
         <div className="row-2">
           <label className="field">
-            <span>Category (optional)</span>
-            <input
-              value={category}
-              onChange={e => setCategory(e.target.value)}
-              list="fv-categories"
-              placeholder={income ? "e.g. Sales" : "e.g. Groceries"}
-              maxLength={60}
-            />
-            <datalist id="fv-categories">
-              {categories.map(c => (
-                <option key={c} value={c} />
+            <span>Category</span>
+            <select value={categoryId} onChange={e => setCategoryId(e.target.value)}>
+              <option value="">Uncategorised</option>
+              {options.map(c => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
               ))}
-            </datalist>
+            </select>
+            {options.length === 0 && <small className="muted">The admin hasn't added {noun} categories yet.</small>}
           </label>
           <label className="field">
             <span>Date</span>
